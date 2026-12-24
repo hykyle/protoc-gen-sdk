@@ -1,11 +1,9 @@
-package user
+package handler
 
 import (
-	"protoc-gen-sdk/pb"
-
 	"github.com/gin-gonic/gin"
-	"github.com/hykyle/component/param"
 	"github.com/hykyle/component/resp"
+	"github.com/hykyle/component/param"
 	"github.com/hykyle/zlog"
 	"go.uber.org/zap"
 )

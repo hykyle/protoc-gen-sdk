@@ -1,4 +1,4 @@
-package user
+package handler
 
 import (
 	"github.com/hykyle/sdk/core"

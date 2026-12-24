@@ -13,6 +13,11 @@ func GenFunc(gen *protogen.Plugin) error {
 		if err != nil {
 			return err
 		}
+
+		err = GenFuncWS(gen, f)
+		if err != nil {
+			return err
+		}
 	}
 	return nil
 }

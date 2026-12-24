@@ -10,7 +10,8 @@ protoc -I . --gme_out=../ --gofast_out=../ *.proto
 # proto 目录下执行
 protoc --go_out=../ ginoptions.proto
 
-rm -rf ../handler ; protoc --go_out=:../ --sdk_out=../:../ ./*.proto
+
+rm -rf ../output/*; protoc --go_out=:../ --sdk_out=../output:../output ./*.proto
 
 
 

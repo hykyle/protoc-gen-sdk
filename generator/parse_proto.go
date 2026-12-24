@@ -23,6 +23,12 @@ type RegData struct {
 	Routes       []RouteItem
 }
 
+// WsRegData 注册文件渲染数据
+type WsRegData struct {
+	PkgName  string
+	Handlers []MessageInfo
+}
+
 // ServiceData 保留，现在只用来传包名；渲染主体换成单个 MethodData
 type ServiceData struct {
 	PkgName     string
@@ -38,6 +44,13 @@ type FieldInfo struct {
 	SwagType  string // swag 类型：integer/string/boolean/number
 	Comment   string // 字段注释
 	ParamFunc string // 对应param库类型解析函数
+}
+
+// MessageInfo 协议的相关信息
+type MessageInfo struct {
+	C2SName string // proto 请求消息名，如 "C2SCheckObject"
+	S2CName string // proto 响应消息名，如 "S2CCheckObject"
+	Comment string // 消息注释
 }
 
 type MethodData struct {

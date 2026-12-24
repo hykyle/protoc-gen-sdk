@@ -111,7 +111,7 @@ func GenFuncAPI(gen *protogen.Plugin, f *protogen.File) error {
 	}
 
 	// 解析注册文件模板
-	regTpl, err := template.New("registry").Parse(apiRegistryTemplate)
+	regTpl, err := template.New("gin-registry").Parse(apiRegistryTemplate)
 	if err != nil {
 		return err
 	}
@@ -206,13 +206,13 @@ func GenFuncAPI(gen *protogen.Plugin, f *protogen.File) error {
 			}
 
 			// 判断文件是否存在
-			relPath := fmt.Sprintf("handler/%s/handle_%s.go", svcSnake, toSnakeCase(m.GoName))
+			relPath := fmt.Sprintf("%s/handler/handle_%s.go", svcSnake, toSnakeCase(m.GoName))
 			absPath := filepath.Join(outRoot, relPath)
 			_, errStat := os.Stat(absPath)
 			if errStat == nil {
 				continue // 文件已存在，跳过
 			}
-			fmt.Fprintln(os.Stderr, "INFO: gen handler file", absPath)
+			fmt.Fprintln(os.Stderr, "INFO: gen api handler file", absPath)
 
 			// 每个rpc单独生成handle文件
 			gf := gen.NewGeneratedFile(relPath, f.GoImportPath)
@@ -231,14 +231,15 @@ func GenFuncAPI(gen *protogen.Plugin, f *protogen.File) error {
 			return err
 		}
 
-		regRel := fmt.Sprintf("handler/%s/registry.go", svcSnake)
+		regRel := fmt.Sprintf("%s/handler/registry.go", svcSnake)
 		absReg := filepath.Join(outRoot, regRel)
 		_, errStat := os.Stat(absReg)
 		if errStat == nil {
 			// 文件已存在，生成副本文件
 			regRel = strings.ReplaceAll(regRel, ".go", "_gen.go")
 		}
-		fmt.Fprintln(os.Stderr, "INFO: gen registry file", absReg)
+		absReg = filepath.Join(outRoot, regRel)
+		fmt.Fprintln(os.Stderr, "INFO: gen api registry file", absReg)
 		regGf := gen.NewGeneratedFile(regRel, f.GoImportPath)
 		_, _ = regGf.Write(regBuf.Bytes())
 	}

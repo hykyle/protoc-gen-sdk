@@ -26,22 +26,28 @@ go的swag页面地址通常为：[127.0.0.1:8080/swagger/index.html](http://127.
 
 协议前缀统一要求：
 
-* 客户端请求前缀为：C2S (C -> client  S -> Server)
-* 服务端响应前缀为：S2C (S -> Server  C -> client)
-* 服务端透传前缀为：C2C (C -> client  C -> client)
+* 客户端请求前缀为：C2S (Client  -> Server)
+* 服务端响应前缀为：S2C (Server ->Client)
+* 服务端透传前缀为：C2C (Client -> Server ->Client)
 * 数据传输对象无前缀。
 * C1请求服务的协议流程：
+* ```
   C1       S
   C2S ---> |
   S2C <--- |
+  ```
 * C1请求服务端并通知C2的协议流程：
+* ```
   C1       S       C2
   C2S ---> | ----> S2CNotice
   S2C <--- |
+  ```
 * C1给C2透传的协议流程：
+* ```
   C1       S       C2
   C2C ---> | ----> C2C
   S2C <--- |
+  ```
 
 ### HTTP接口
 

@@ -1,0 +1,32 @@
+syntax = "proto3";
+package room; // proto 内部的包命名空间
+option go_package = "./pb;pb"; // protoc输出路径;Go包名"
+
+import "common.proto";
+
+// MemberStatus 房间成员在线状态
+enum MbrStatus {
+  // 未知
+  UNKNOWN = 0;
+  // 在线
+  ONLINE = 1;
+  // 离线
+  OFFLINE = 2;
+}
+
+// 检测摄像头是否出现目标 请求
+message C2SCheckObject {
+  // 摄像头推理的rtsp地址
+  string rtspURL = 1;
+
+  // 检测的对象标签列表
+  repeated string labels = 2;
+}
+// 检测摄像头是否出现目标   响应
+message S2CCheckObject { common.Response resp = 1; }
+
+// 目标检测结果   推送
+message S2CObjectNotice {
+  // 目标边界框列表
+  repeated common.ObjectBBox bboxes = 1;
+}

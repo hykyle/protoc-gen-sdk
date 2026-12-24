@@ -1,0 +1,38 @@
+syntax = "proto3";
+package common;
+option go_package = "./pb;pb";
+
+// 协议前缀统一要求：
+// 客户端请求前缀为：C2S (C -> client  S -> Server)
+// 服务端响应前缀为：S2C (S -> Server  C -> client)
+// 服务端透传前缀为：C2C (C -> client  C -> client)
+// 数据传输对象无前缀。
+
+// C1请求服务的协议流程：
+//    C1       S
+//    C2S ---- |
+//    S2C <--- |
+
+// C1请求服务端并通知C2的协议流程：
+//    C1       S       C2
+//    C2S ---- | ----> S2CNotice
+//    S2C <--- |
+
+// C1给C2透传的协议流程：
+//    C1       S       C2
+//    C2C ---- | ----> C2C
+//    S2C <--- |
+
+message Response {
+  int32 code = 1;
+  string msg = 2;
+}
+
+message ObjectBBox {
+  // 标签
+  string label = 1;
+  // 边界框 X1 Y1 X2 Y2
+  repeated int32 bbox = 2;
+  // 置信度
+  float score = 3;
+}

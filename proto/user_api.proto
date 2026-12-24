@@ -1,0 +1,77 @@
+syntax = "proto3";
+
+package api;
+option go_package = "./pb;pb";
+
+import "ginoptions.proto";
+
+// 获取用户信息请求
+message PathUserReq {
+  int64 id = 1;
+}
+
+// 获取用户信息请求
+message GetUserReq {
+  repeated int64 id = 1;
+}
+
+message ListUserReq {
+  // 年龄,必填
+  repeated int64 age = 1; 
+  string sex = 2; // 性别
+}
+
+message ListUserResp {
+  repeated UserResp users = 1;
+}
+// 创建用户请求
+message CreateUserReq {
+  string name = 1;
+  int32 age = 2;
+}
+
+message DeleteUserReq {
+  string id = 1;
+}
+message UserResp {
+  int32 id = 1;
+  string name = 2;
+  int32 age = 3;
+}
+
+service UserService {
+  // 获取用户
+  rpc UserPath(PathUserReq) returns (UserResp) {
+    option (ginoptions.http) = { // 自定义选项
+      get: "/user/{id}"
+    };
+  }
+
+  // 获取用户
+  rpc UserGet(GetUserReq) returns (UserResp) {
+    option (ginoptions.http) = { // 自定义选项
+      get: "/user/"
+    };
+  }
+
+  // 列取用户
+  rpc UserList(ListUserReq) returns (ListUserResp) {
+    option (ginoptions.http) = { // 自定义选项
+      get: "/user/list"
+    };
+  }
+
+  // 删除用户
+  rpc UserDelete(DeleteUserReq) returns (UserResp) {
+    option (ginoptions.http) = {
+      delete: "/user/{id}"
+    };
+  }
+
+  // 创建用户
+  rpc UserCreate(CreateUserReq) returns (UserResp) { 
+    option (ginoptions.http) = {
+      post: "/user/create"
+    };
+  }
+}

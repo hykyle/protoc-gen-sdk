@@ -18,7 +18,7 @@ go的swag页面地址通常为：[127.0.0.1:8080/swagger/index.html](http://127.
 
 ## 协议约定
 
-为了能够在同一个工具同时支持WebSocket和HTTP接口，需要明确区分二者的协议。因此明确限定协议前缀格式。
+为了能够在同一个工具同时支持WebSocket和HTTP接口，需要明确区分二者的协议。因此明确限定协议前后缀格式。
 
 同时可以通过文件名区分二者的协议。如http的协议文件名加_api后缀。
 
@@ -27,9 +27,9 @@ go的swag页面地址通常为：[127.0.0.1:8080/swagger/index.html](http://127.
 协议前缀统一要求：
 
 * 客户端请求前缀为：C2S (Client  -> Server)
-* 服务端响应前缀为：S2C (Server ->Client)
+* 服务端响应前缀为：S2C (Server -> Client)
 * 服务端透传前缀为：C2C (Client -> Server ->Client)
-* 数据传输对象无前缀。
+* 数据对象无前缀。
 * C1请求服务的协议流程：
 * ```
   C1       S
@@ -53,8 +53,9 @@ go的swag页面地址通常为：[127.0.0.1:8080/swagger/index.html](http://127.
 
 API解析消息协议后缀统一要求：
 
-* 客户端请求前缀为：XXXReq
-* 服务端响应前缀为：XXXResp
+* 客户端请求后缀为：XXXReq
+* 服务端响应后缀为：XXXResp
+* 用service的RPC接口定义API接口
 
 ### 协议解析和代码生成
 

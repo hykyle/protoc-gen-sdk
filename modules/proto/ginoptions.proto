@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package ginoptions; // proto 内部的包命名空间
+option go_package = "./pb;pb"; // protoc输出路径;Go包名"
+
+import "google/protobuf/descriptor.proto";
+
+// 扩展到 rpc 方法的选项集合
+extend google.protobuf.MethodOptions {
+  HttpRule http = 99991;
+}
+
+message HttpRule {
+  oneof pattern {
+    string get     = 1;
+    string post    = 2;
+    string put     = 3;
+    string patch   = 4;
+    string delete  = 5;
+    string head    = 6;
+    string options = 7;
+    string trace   = 8;
+    string connect = 9;
+      }
+}

@@ -30,3 +30,10 @@ message S2CObjectNotice {
   // 目标边界框列表
   repeated common.ObjectBBox bboxes = 1;
 }
+
+
+// 透传数据 透传
+message C2CCustomData{
+  // 目标边界框列表
+  repeated common.ObjectBBox bboxes = 1;
+}

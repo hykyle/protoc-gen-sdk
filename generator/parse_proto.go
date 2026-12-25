@@ -25,7 +25,7 @@ type RegData struct {
 
 // WsRegData 注册文件渲染数据
 type WsRegData struct {
-	PkgName  string
+	PkgName  string // 当前proto对应的Go包名
 	Handlers []MessageInfo
 }
 

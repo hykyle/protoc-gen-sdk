@@ -18,9 +18,10 @@ func GenFuncWS(gen *protogen.Plugin, f *protogen.File) error {
 	}
 
 	// 获取当前proto文件对应的Go包名，所有本文件产出的handler共用这个package
-	pkgName := string(f.GoPackageName)          // go 的包名
-	pkgProto := string(f.Desc.Package().Name()) // proto 命名空间 package
-	outRoot := getOutputRoot(gen)               // 获取输出目录
+	pkgName := string(f.GoPackageName)                      // go 的包名
+	pkgProto := string(f.Desc.Package().Name())             // proto 命名空间 package
+	baseName := strings.TrimSuffix(f.Desc.Path(), ".proto") // 协议文件名
+	outRoot := getOutputRoot(gen)                           // 获取输出目录
 
 	// 解析单handler模板
 	tpl, err := template.New("ws-single").Parse(wsHandlerTemplate)
@@ -30,6 +31,12 @@ func GenFuncWS(gen *protogen.Plugin, f *protogen.File) error {
 
 	// 解析注册文件模板
 	regTpl, err := template.New("ws-registry").Parse(wsRegistryTemplate)
+	if err != nil {
+		return err
+	}
+
+	// 解析注册文件模板
+	sdkRegTpl, err := template.New("ws-sdk-registry").Parse(wsSDKRegistryTemplate)
 	if err != nil {
 		return err
 	}
@@ -64,23 +71,19 @@ func GenFuncWS(gen *protogen.Plugin, f *protogen.File) error {
 		}
 		handlers = append(handlers, info)
 
-		// 渲染单个 handler 文件
+		// ======== 生成业务侧Handler处理逻辑 ========
 		var buf bytes.Buffer
 		if err := tpl.Execute(&buf, info); err != nil {
 			return err
 		}
-
 		handlerName := strings.ReplaceAll(c2sName, "C2S", "")
 		handlerName = strings.ReplaceAll(handlerName, "C2C", "")
 		relPath := fmt.Sprintf("%s/handler/handle_%s.go", pkgProto, toSnakeCase(handlerName))
 		absPath := filepath.Join(outRoot, relPath)
 		if _, errStat := os.Stat(absPath); errStat == nil {
-			// 文件已存在，跳过，避免覆盖手写实现
-			continue
+			continue // 跳过已存在的文件
 		}
 		fmt.Fprintln(os.Stderr, "INFO: gen ws handler file", absPath)
-
-		// 每个消息单独生成 handler 文件
 		gf := gen.NewGeneratedFile(relPath, f.GoImportPath)
 		_, _ = gf.Write(buf.Bytes())
 	}
@@ -90,16 +93,12 @@ func GenFuncWS(gen *protogen.Plugin, f *protogen.File) error {
 		return nil
 	}
 
-	// 生成注册文件
-	regData := WsRegData{
-		PkgName:  pkgName,
-		Handlers: handlers,
-	}
+	// ======== 生成业务侧注册器文件 ========
 	var regBuf bytes.Buffer
+	regData := WsRegData{PkgName: pkgName, Handlers: handlers}
 	if err := regTpl.Execute(&regBuf, regData); err != nil {
 		return err
 	}
-
 	regRel := fmt.Sprintf("%s/handler/registry.go", pkgProto)
 	absReg := filepath.Join(outRoot, regRel)
 	if _, errStat := os.Stat(absReg); errStat == nil {
@@ -110,6 +109,15 @@ func GenFuncWS(gen *protogen.Plugin, f *protogen.File) error {
 	fmt.Fprintln(os.Stderr, "INFO: gen ws registry file", absReg)
 	regGf := gen.NewGeneratedFile(regRel, f.GoImportPath)
 	_, _ = regGf.Write(regBuf.Bytes())
+
+	// ======== 生成SDK侧注册器文件 ========
+	var sdkRegBuf bytes.Buffer
+	if err := sdkRegTpl.Execute(&sdkRegBuf, regData); err != nil {
+		return err
+	}
+	sdkRegRel := fmt.Sprintf("%s/%s.sdk.go", pkgName, baseName)
+	sdkRegGf := gen.NewGeneratedFile(sdkRegRel, f.GoImportPath)
+	_, _ = sdkRegGf.Write(sdkRegBuf.Bytes())
 
 	return nil
 }

@@ -220,6 +220,52 @@ func (x *S2CObjectNotice) GetBboxes() []*ObjectBBox {
 	return nil
 }
 
+// 透传数据 透传
+type C2CCustomData struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 目标边界框列表
+	Bboxes        []*ObjectBBox `protobuf:"bytes,1,rep,name=bboxes,proto3" json:"bboxes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *C2CCustomData) Reset() {
+	*x = C2CCustomData{}
+	mi := &file_room_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *C2CCustomData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*C2CCustomData) ProtoMessage() {}
+
+func (x *C2CCustomData) ProtoReflect() protoreflect.Message {
+	mi := &file_room_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use C2CCustomData.ProtoReflect.Descriptor instead.
+func (*C2CCustomData) Descriptor() ([]byte, []int) {
+	return file_room_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *C2CCustomData) GetBboxes() []*ObjectBBox {
+	if x != nil {
+		return x.Bboxes
+	}
+	return nil
+}
+
 var File_room_proto protoreflect.FileDescriptor
 
 const file_room_proto_rawDesc = "" +
@@ -232,6 +278,8 @@ const file_room_proto_rawDesc = "" +
 	"\x0eS2CCheckObject\x12$\n" +
 	"\x04resp\x18\x01 \x01(\v2\x10.common.ResponseR\x04resp\"=\n" +
 	"\x0fS2CObjectNotice\x12*\n" +
+	"\x06bboxes\x18\x01 \x03(\v2\x12.common.ObjectBBoxR\x06bboxes\";\n" +
+	"\rC2CCustomData\x12*\n" +
 	"\x06bboxes\x18\x01 \x03(\v2\x12.common.ObjectBBoxR\x06bboxes*1\n" +
 	"\tMbrStatus\x12\v\n" +
 	"\aUNKNOWN\x10\x00\x12\n" +
@@ -252,23 +300,25 @@ func file_room_proto_rawDescGZIP() []byte {
 }
 
 var file_room_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_room_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_room_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_room_proto_goTypes = []any{
 	(MbrStatus)(0),          // 0: room.MbrStatus
 	(*C2SCheckObject)(nil),  // 1: room.C2SCheckObject
 	(*S2CCheckObject)(nil),  // 2: room.S2CCheckObject
 	(*S2CObjectNotice)(nil), // 3: room.S2CObjectNotice
-	(*Response)(nil),        // 4: common.Response
-	(*ObjectBBox)(nil),      // 5: common.ObjectBBox
+	(*C2CCustomData)(nil),   // 4: room.C2CCustomData
+	(*Response)(nil),        // 5: common.Response
+	(*ObjectBBox)(nil),      // 6: common.ObjectBBox
 }
 var file_room_proto_depIdxs = []int32{
-	4, // 0: room.S2CCheckObject.resp:type_name -> common.Response
-	5, // 1: room.S2CObjectNotice.bboxes:type_name -> common.ObjectBBox
-	2, // [2:2] is the sub-list for method output_type
-	2, // [2:2] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	5, // 0: room.S2CCheckObject.resp:type_name -> common.Response
+	6, // 1: room.S2CObjectNotice.bboxes:type_name -> common.ObjectBBox
+	6, // 2: room.C2CCustomData.bboxes:type_name -> common.ObjectBBox
+	3, // [3:3] is the sub-list for method output_type
+	3, // [3:3] is the sub-list for method input_type
+	3, // [3:3] is the sub-list for extension type_name
+	3, // [3:3] is the sub-list for extension extendee
+	0, // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_room_proto_init() }
@@ -283,7 +333,7 @@ func file_room_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_room_proto_rawDesc), len(file_room_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   3,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

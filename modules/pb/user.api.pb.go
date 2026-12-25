@@ -2,7 +2,7 @@
 // versions:
 // 	protoc-gen-go v1.36.12
 // 	protoc        v7.36.2
-// source: user_api.proto
+// source: user.api.proto
 
 package pb
 
@@ -369,7 +369,7 @@ var File_user_api_proto protoreflect.FileDescriptor
 
 const file_user_api_proto_rawDesc = "" +
 	"\n" +
-	"\x0euser_api.proto\x12\x03api\x1a\x10ginoptions.proto\"\x1d\n" +
+	"\x0euser.api.proto\x12\x03api\x1a\x10ginoptions.proto\"\x1d\n" +
 	"\vPathUserReq\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\"\x1c\n" +
 	"\n" +

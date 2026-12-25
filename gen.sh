@@ -11,7 +11,7 @@ protoc -I . --gme_out=../ --gofast_out=../ *.proto
 protoc --go_out=../ ginoptions.proto
 
 
-rm -rf ../output/*; protoc --go_out=:../ --sdk_out=../output:../output ./*.proto
+rm -rf ../output/*; protoc --go_out=:../ --sdk_out=../:../ ./*.proto
 
 
 

@@ -34,6 +34,11 @@ func GenFuncWS(gen *protogen.Plugin, f *protogen.File) error {
 	if err != nil {
 		return err
 	}
+	// 解析注册文件模板
+	regAppendTpl, err := template.New("ws-append-registry").Parse(wsAppendRegistryTemplate)
+	if err != nil {
+		return err
+	}
 
 	// 解析注册文件模板
 	sdkRegTpl, err := template.New("ws-sdk-registry").Parse(wsSDKRegistryTemplate)
@@ -94,24 +99,59 @@ func GenFuncWS(gen *protogen.Plugin, f *protogen.File) error {
 	}
 
 	// ======== 生成业务侧注册器文件 ========
-	var regBuf bytes.Buffer
-	regData := WsRegData{PkgName: pkgName, Handlers: handlers}
-	if err := regTpl.Execute(&regBuf, regData); err != nil {
-		return err
-	}
+	var existing string // 尝试读取注册器内容
 	regRel := fmt.Sprintf("%s/handler/registry.go", pkgProto)
 	absReg := filepath.Join(outRoot, regRel)
-	if _, errStat := os.Stat(absReg); errStat == nil {
-		// 文件已存在，生成副本文件
-		regRel = strings.ReplaceAll(regRel, ".go", "_gen.go")
+	if b, err := os.ReadFile(absReg); err == nil {
+		existing = string(b)
 	}
-	absReg = filepath.Join(outRoot, regRel)
-	fmt.Fprintln(os.Stderr, "INFO: gen ws registry file", absReg)
-	regGf := gen.NewGeneratedFile(regRel, f.GoImportPath)
-	_, _ = regGf.Write(regBuf.Bytes())
+
+	// 内容为空，全量生成协议注册器
+	var regBuf bytes.Buffer
+	if existing == "" {
+		regData := WsRegData{PkgName: pkgName, Handlers: handlers}
+		if err := regTpl.Execute(&regBuf, regData); err != nil {
+			return err
+		}
+		absReg = filepath.Join(outRoot, regRel)
+		fmt.Fprintln(os.Stderr, "INFO: gen ws registry file", absReg)
+		regGf := gen.NewGeneratedFile(regRel, f.GoImportPath)
+		_, _ = regGf.Write(regBuf.Bytes())
+	} else {
+		// 增量生成协议注册器，查找新增协议
+		var newHandlers []MessageInfo
+		for _, h := range handlers {
+			handlerName := fmt.Sprintf("pb.RegHandler%s(", h.C2SName)
+			if strings.Contains(existing, handlerName) { // 用 handler 的唯一标识判断
+				continue
+			}
+			newHandlers = append(newHandlers, h)
+		}
+
+		// 存在新增的协议
+		if len(newHandlers) > 0 {
+			regData := WsRegData{PkgName: pkgName, Handlers: newHandlers}
+			if err := regAppendTpl.Execute(&regBuf, regData); err != nil {
+				return err
+			}
+
+			// 插入到代码中对应的位置，其他不动
+			var finalBuf bytes.Buffer
+			insertPos := findFuncEnd(existing, "RegisterHandler")
+			if insertPos > 0 {
+				finalBuf.WriteString(existing[:insertPos])
+				finalBuf.WriteString(regBuf.String())
+				finalBuf.WriteString(existing[insertPos:])
+				fmt.Fprintln(os.Stderr, "INFO: append ws registry file", absReg)
+				regGf := gen.NewGeneratedFile(regRel, f.GoImportPath)
+				_, _ = regGf.Write(finalBuf.Bytes())
+			}
+		}
+	}
 
 	// ======== 生成SDK侧注册器文件 ========
 	var sdkRegBuf bytes.Buffer
+	regData := WsRegData{PkgName: pkgName, Handlers: handlers}
 	if err := sdkRegTpl.Execute(&sdkRegBuf, regData); err != nil {
 		return err
 	}
@@ -159,4 +199,35 @@ func getMessageComment(msg *protogen.Message) string {
 	}
 
 	return ""
+}
+
+// findFuncEnd 返回指定函数体右花括号 '}' 的字节偏移
+// funcName 例如 "RegisterHandler"
+func findFuncEnd(src, funcName string) int {
+	// 匹配 "func RegisterHandler("
+	sig := "func " + funcName + "("
+	idx := strings.Index(src, sig)
+	if idx < 0 {
+		return -1
+	}
+	// 从函数签名开始找第一个 '{'（函数体起始）
+	open := strings.Index(src[idx:], "{")
+	if open < 0 {
+		return -1
+	}
+	open += idx
+	// 从 '{' 开始计数，找到匹配的 '}'
+	depth := 0
+	for i := open; i < len(src); i++ {
+		switch src[i] {
+		case '{':
+			depth++
+		case '}':
+			depth--
+			if depth == 0 {
+				return i // 右花括号位置，插入点
+			}
+		}
+	}
+	return -1
 }

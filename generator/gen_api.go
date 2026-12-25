@@ -116,6 +116,12 @@ func GenFuncAPI(gen *protogen.Plugin, f *protogen.File) error {
 		return err
 	}
 
+	// 解析注册文件模板
+	regAppendTpl, err := template.New("gin-append-registry").Parse(apiAppendRegistryTemplate)
+	if err != nil {
+		return err
+	}
+
 	// 遍历proto中定义的所有service服务
 	for _, svc := range f.Services {
 		// protobuf-go 规范转换后的Go服务结构体名称（已经做驼峰转换）
@@ -219,29 +225,73 @@ func GenFuncAPI(gen *protogen.Plugin, f *protogen.File) error {
 			_, _ = gf.Write(buf.Bytes())
 		}
 
-		// 生成注册文件
-		regData := RegData{
-			PkgName:      pkgName,
-			Service:      svcName,
-			ServiceSnake: svcSnake,
-			Routes:       routeList,
-		}
-		var regBuf bytes.Buffer
-		if err := regTpl.Execute(&regBuf, regData); err != nil {
-			return err
-		}
-
+		// ======== 生成注册文件 ========
+		var existing string // 尝试读取注册器内容
 		regRel := fmt.Sprintf("%s/handler/registry.go", svcSnake)
 		absReg := filepath.Join(outRoot, regRel)
-		_, errStat := os.Stat(absReg)
-		if errStat == nil {
-			// 文件已存在，生成副本文件
-			regRel = strings.ReplaceAll(regRel, ".go", "_gen.go")
+		if b, err := os.ReadFile(absReg); err == nil {
+			existing = string(b)
 		}
-		absReg = filepath.Join(outRoot, regRel)
-		fmt.Fprintln(os.Stderr, "INFO: gen api registry file", absReg)
-		regGf := gen.NewGeneratedFile(regRel, f.GoImportPath)
-		_, _ = regGf.Write(regBuf.Bytes())
+
+		// 内容为空，全量生成路由注册器
+		var regBuf bytes.Buffer
+		if existing == "" {
+			regData := RegData{
+				PkgName:      pkgName,
+				Service:      svcName,
+				ServiceSnake: svcSnake,
+				Routes:       routeList,
+			}
+			if err := regTpl.Execute(&regBuf, regData); err != nil {
+				return err
+			}
+
+			regRel := fmt.Sprintf("%s/handler/registry.go", svcSnake)
+			absReg := filepath.Join(outRoot, regRel)
+			_, errStat := os.Stat(absReg)
+			if errStat == nil {
+				// 文件已存在，生成副本文件
+				regRel = strings.ReplaceAll(regRel, ".go", "_gen.go")
+			}
+			absReg = filepath.Join(outRoot, regRel)
+			fmt.Fprintln(os.Stderr, "INFO: gen api registry file", absReg)
+			regGf := gen.NewGeneratedFile(regRel, f.GoImportPath)
+			_, _ = regGf.Write(regBuf.Bytes())
+		} else {
+			// 增量生成路由注册器，查找新增路由
+			var newRouteList []RouteItem
+			for _, r := range routeList {
+				if strings.Contains(existing, r.Handler+",") || strings.Contains(existing, r.Handler+")") { // 用 handler 的唯一标识判断
+					continue
+				}
+				newRouteList = append(newRouteList, r)
+			}
+
+			// 存在新增的协议
+			if len(newRouteList) > 0 {
+				regData := RegData{
+					PkgName:      pkgName,
+					Service:      svcName,
+					ServiceSnake: svcSnake,
+					Routes:       newRouteList,
+				}
+				if err := regAppendTpl.Execute(&regBuf, regData); err != nil {
+					return err
+				}
+
+				// 插入到代码中对应的位置，其他不动
+				var finalBuf bytes.Buffer
+				insertPos := findFuncEnd(existing, "RegisterRoute")
+				if insertPos > 0 {
+					finalBuf.WriteString(existing[:insertPos])
+					finalBuf.WriteString(regBuf.String())
+					finalBuf.WriteString(existing[insertPos:])
+					fmt.Fprintln(os.Stderr, "INFO: append api registry file", absReg)
+					regGf := gen.NewGeneratedFile(regRel, f.GoImportPath)
+					_, _ = regGf.Write(finalBuf.Bytes())
+				}
+			}
+		}
 	}
 
 	return nil

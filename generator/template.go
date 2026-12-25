@@ -59,6 +59,15 @@ func RegisterRoute(rg *core.RouterGroupWrap) {
 }
 `
 
+// 服务注册模板，接收RegData
+const apiAppendRegistryTemplate = `
+	// 新增路由(不启用的路由要显式注释掉) {{- range .Routes}}
+	rg.{{.HTTPMethod}}("{{.HTTPPath}}", {{.Handler}}, ginlog.DisableLog()) // {{.Comment}}
+{{- end}}
+`
+
+// ======================================================
+
 // 单方法模板：只接收 MethodData
 const wsHandlerTemplate = `
 package handler
@@ -98,10 +107,16 @@ import (
 // RegisterRoute 注册服务全部路由
 func RegisterHandler(moduleMgr *core.ModuleManager, moduleHandler *ModuleHandler) {
 {{- range .Handlers}}
-	// 注册协议处理函数
 	pb.RegHandler{{.C2SName}}(moduleMgr, moduleHandler.{{.C2SName}}) // {{.Comment}}
 {{- end}}
 }
+`
+
+// 服务注册模板，接收RegData
+const wsAppendRegistryTemplate = `
+	// 新增协议(不启用的协议要显式注释掉) {{- range .Handlers}}
+	pb.RegHandler{{.C2SName}}(moduleMgr, moduleHandler.{{.C2SName}}) // {{.Comment}}
+{{- end}}
 `
 
 // SDK协议注册模板
